@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>👨‍🍳 Кулинарный органайзер</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --vegetables: #4CAF50;
+            --dairy: #2196F3;
+            --meat: #f44336;
+            --fish: #FF9800;
+            --grocery: #9C27B0;
+            --fruits: #FF5722;
+            --other: #607D8B;
+            --chef: #FF6B6B;
+            --buyer: #4ECDC4;
+            --telegram: #0088cc;
+            --whatsapp: #25D366;
+            --viber: #7360F2;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            min-height: calc(100vh - 20px);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-content h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .header-content .subtitle {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .role-badge {
+            display: flex;
+            gap: 10px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            width: fit-content;
+        }
+
+        .role {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 30px;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .role.chef {
+            background: var(--chef);
+            color: white;
+        }
+
+        .role.buyer {
+            background: var(--buyer);
+            color: white;
+        }
+
+        .role i {
+            font-size: 1.1em;
+        }
+
+        .buyer-only-badge {
+            background: var(--buyer);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 1em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .buyer-only-badge i {
+            font-size: 1.2em;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            width: fit-content;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.2em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.75em;
+            opacity: 0.9;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 0;
+            min-height: 500px;
+        }
+
+        .main-content.buyer-mode .sidebar,
+        .main-content.buyer-only-mode .sidebar {
+            display: none;
+        }
+
+        .main-content.buyer-mode .shopping-list-section,
+        .main-content.buyer-only-mode .shopping-list-section {
+            grid-column: 1 / -1;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            background: var(--light);
+            border-right: 1px solid #dee2e6;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+
+        .section h3 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section h3 i {
+            color: var(--secondary);
+        }
+
+        /* Выпадающие категории */
+        .category-dropdown {
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .category-header {
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .category-header .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .category-header .header-actions button {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .category-count {
+            background: rgba(255,255,255,0.3);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+        }
+
+        .category-items {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            margin-top: 5px;
+        }
+
+        .category-items.expanded {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .category-item {
+            padding: 10px 12px 10px 20px;
+            border-radius: 6px;
+            margin-bottom: 3px;
+            border-left: 3px solid transparent;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .category-item .product-info {
+            flex: 1;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .category-item .product-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .product-action-btn {
+            background: none;
+            border: none;
+            padding: 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--gray);
+            transition: all 0.3s;
+            min-width: 32px;
+        }
+
+        .product-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 5px;
+            padding-top: 5px;
+            border-top: 1px dashed #e9ecef;
+            flex-wrap: wrap;
+        }
+
+        .quantity-input {
+            width: 60px;
+            padding: 8px 6px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.95em;
+        }
+
+        .unit-select {
+            width: 65px;
+            padding: 8px 6px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        .add-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        /* Выпадающие быстрые действия */
+        .actions-dropdown {
+            position: relative;
+        }
+
+        .actions-header {
+            padding: 12px 15px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .actions-items {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .actions-items.expanded {
+            max-height: 350px;
+        }
+
+        .action-item {
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 0.95em;
+        }
+
+        /* Shopping List */
+        .shopping-list-section {
+            background: white;
+            border-left: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .list-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            background: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .list-header h2 {
+            font-size: 1.2em;
+        }
+
+        .buyer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chef-note {
+            background: var(--chef);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            white-space: nowrap;
+        }
+
+        .list-content {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: white;
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease;
+        }
+
+        .list-item-checkbox {
+            min-width: 28px;
+            height: 28px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 1.1em;
+        }
+
+        .list-item-checkbox.checked {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .list-item-checkbox.buyer-checkbox {
+            border-color: var(--buyer);
+        }
+
+        .list-item-checkbox.buyer-checkbox.checked {
+            background: var(--buyer);
+            border-color: var(--buyer);
+        }
+
+        .list-item-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .list-item-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 0.95em;
+            word-break: break-word;
+        }
+
+        .list-item-details {
+            display: flex;
+            gap: 10px;
+            font-size: 0.8em;
+            color: var(--gray);
+            flex-wrap: wrap;
+        }
+
+        .list-item-note {
+            font-style: italic;
+            color: var(--warning);
+            margin-top: 4px;
+            font-size: 0.8em;
+            word-break: break-word;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--gray);
+            min-width: 36px;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--light);
+            padding: 15px 20px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .btn {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-buyer {
+            background: var(--buyer);
+            color: white;
+        }
+
+        .btn-chef {
+            background: var(--chef);
+            color: white;
+        }
+
+        .btn-telegram {
+            background: var(--telegram);
+            color: white;
+        }
+
+        .btn-whatsapp {
+            background: var(--whatsapp);
+            color: white;
+        }
+
+        .btn-viber {
+            background: var(--viber);
+            color: white;
+        }
+
+        /* Share Buttons */
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .share-btn {
+            flex: 1;
+            min-width: 60px;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .share-btn:active {
+            transform: scale(0.95);
+        }
+
+        .share-btn.telegram {
+            background: var(--telegram);
+        }
+
+        .share-btn.whatsapp {
+            background: var(--whatsapp);
+        }
+
+        .share-btn.viber {
+            background: var(--viber);
+        }
+
+        .share-btn.copy {
+            background: var(--gray);
+        }
+
+        .share-btn.more {
+            background: var(--primary);
+        }
+
+        .share-link-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 2px solid var(--buyer);
+            margin: 15px 0;
+        }
+
+        .share-link {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9em;
+            background: var(--light);
+        }
+
+        .copy-btn {
+            background: var(--buyer);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-size: 1.2em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Product list in category edit */
+        .product-list {
+            max-height: 40vh;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .product-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            gap: 10px;
+        }
+
+        .product-list-item .product-name {
+            flex: 1;
+            font-size: 0.95em;
+            word-break: break-word;
+        }
+
+        .product-list-item .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .add-product-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .add-product-form input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-width: 200px;
+        }
+
+        .add-product-form button {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            left: 10px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: translateX(calc(100% + 20px));
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success { background: var(--success); }
+        .notification.error { background: var(--danger); }
+        .notification.warning { background: var(--warning); }
+        .notification.info { background: var(--primary); }
+
+        /* Медиа-запросы */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 300px 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+            
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #dee2e6;
+                max-height: 40vh;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .footer {
+                flex-direction: column;
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .header-content h1 {
+                font-size: 1.4em;
+            }
+            
+            .list-item {
+                flex-wrap: wrap;
+            }
+            
+            .list-item-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .share-buttons {
+                flex-wrap: wrap;
+            }
+            
+            .share-btn {
+                flex: 1 1 calc(50% - 5px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-utensils"></i> Кулинарный органайзер</h1>
+                <div class="subtitle">Добавляйте товары через выпадающие категории</div>
+            </div>
+            <div id="roleContainer">
+                <!-- Роли будут отображаться в зависимости от режима -->
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalItems">0</span>
+                    <span class="stat-label">Нужно</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="completedItems">0</span>
+                    <span class="stat-label">Куплено</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="totalCategories">0</span>
+                    <span class="stat-label">Категории</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Left Sidebar (только для повара) -->
+            <div class="sidebar" id="sidebar">
+                <div class="section">
+                    <h3><i class="fas fa-tags"></i> Категории товаров</h3>
+                    <div id="categoriesContainer">
+                        <!-- Categories will be loaded here -->
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3><i class="fas fa-bolt"></i> Быстрые действия</h3>
+                    <div class="actions-dropdown">
+                        <div class="actions-header" onclick="toggleActions()">
+                            <span>Управление списком</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="actions-items" id="actionsItems">
+                            <div class="action-item" onclick="showAddProductModal()">
+                                <i class="fas fa-plus" style="color: var(--success);"></i>
+                                Добавить продукт
+                            </div>
+                            <div class="action-item" onclick="showAddCategoryModal()">
+                                <i class="fas fa-folder-plus" style="color: var(--primary);"></i>
+                                Добавить категорию
+                            </div>
+                            <div class="action-item" onclick="showManageCategoriesModal()">
+                                <i class="fas fa-edit" style="color: var(--warning);"></i>
+                                Управление категориями
+                            </div>
+                            <div class="action-item" onclick="clearCompleted()">
+                                <i class="fas fa-check-double" style="color: var(--warning);"></i>
+                                Очистить купленное
+                            </div>
+                            <div class="action-item" onclick="clearShoppingList()">
+                                <i class="fas fa-broom" style="color: var(--danger);"></i>
+                                Очистить весь список
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shopping List -->
+            <div class="shopping-list-section">
+                <div class="list-header">
+                    <h2><i class="fas fa-list-check"></i> 
+                        <span id="listTitle">Мой список покупок</span>
+                    </h2>
+                    <div class="buyer-info">
+                        <span style="color: var(--gray); font-size: 0.9em;">
+                            Товаров: <span id="itemsCount">0</span>
+                        </span>
+                        <span class="chef-note" id="chefNote" style="display: none;">
+                            <i class="fas fa-info-circle"></i> Для закупщика
+                        </span>
+                    </div>
+                </div>
+                <div class="list-content" id="shoppingList">
+                    <!-- Shopping list will be rendered here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="export-buttons">
+                <button class="btn btn-primary" onclick="saveList()">
+                    <i class="fas fa-save"></i> Сохранить
+                </button>
+                <button class="btn btn-success" onclick="sendToBuyer()">
+                    <i class="fas fa-paper-plane"></i> Отправить
+                </button>
+                <button class="btn btn-buyer" onclick="shareList()">
+                    <i class="fas fa-share-alt"></i> Поделиться
+                </button>
+                <button class="btn btn-warning" onclick="printList()">
+                    <i class="fas fa-print"></i> Печать
+                </button>
+            </div>
+            <div style="color: var(--gray); font-size: 0.9em;">
+                <i class="fas fa-info-circle"></i> Всего: <span id="footerCount">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-plus"></i> Добавить продукт</h3>
+            <div class="form-group">
+                <label>Название</label>
+                <input type="text" id="newProductName" class="form-control" placeholder="Введите название">
+            </div>
+            <div class="form-group">
+                <label>Категория</label>
+                <select id="newProductCategory" class="form-control"></select>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeModal('addProductModal')">Отмена</button>
+                <button class="btn btn-primary" onclick="addNewProduct()">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="addCategoryModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-folder-plus"></i> Добавить категорию</h3>
+            <div class="form-group">
+                <label>Название</label>
+                <input type="text" id="newCategoryName" class="form-control" placeholder="Введите название">
+            </div>
+            <div class="form-group">
+                <label>Цвет</label>
+                <select id="newCategoryColor" class="form-control">
+                    <option value="var(--vegetables)">🥦 Зеленый</option>
+                    <option value="var(--dairy)">🥛 Голубой</option>
+                    <option value="var(--meat)">🍗 Красный</option>
+                    <option value="var(--fish)">🐟 Оранжевый</option>
+                    <option value="var(--fruits)">🍎 Красно-оранжевый</option>
+                    <option value="var(--grocery)">🛒 Фиолетовый</option>
+                    <option value="var(--other)">📦 Серый</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeModal('addCategoryModal')">Отмена</button>
+                <button class="btn btn-primary" onclick="addNewCategory()">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="editCategoryModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-edit"></i> Редактирование категории</h3>
+            <div class="form-group">
+                <label>Название</label>
+                <input type="text" id="editCategoryName" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Цвет</label>
+                <select id="editCategoryColor" class="form-control">
+                    <option value="var(--vegetables)">🥦 Зеленый</option>
+                    <option value="var(--dairy)">🥛 Голубой</option>
+                    <option value="var(--meat)">🍗 Красный</option>
+                    <option value="var(--fish)">🐟 Оранжевый</option>
+                    <option value="var(--fruits)">🍎 Красно-оранжевый</option>
+                    <option value="var(--grocery)">🛒 Фиолетовый</option>
+                    <option value="var(--other)">📦 Серый</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Продукты</label>
+                <div class="product-list" id="categoryProducts"></div>
+                <div class="add-product-form">
+                    <input type="text" id="newProductInCategory" placeholder="Новый продукт">
+                    <button onclick="addProductToCategory()">➕</button>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeModal('editCategoryModal')">Закрыть</button>
+                <button class="btn btn-danger" onclick="deleteCurrentCategory()" style="background: var(--danger);">🗑️</button>
+                <button class="btn btn-primary" onclick="saveCategoryChanges()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="addNoteModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-sticky-note"></i> Заметка</h3>
+            <div class="form-group">
+                <label>Для <span id="noteProductName"></span></label>
+                <textarea id="productNote" class="form-control" rows="3" placeholder="Введите заметку..."></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeModal('addNoteModal')">Отмена</button>
+                <button class="btn btn-primary" onclick="saveProductNote()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="sendToBuyerModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-paper-plane"></i> Отправить закупщику</h3>
+            <p>Создайте отдельную ссылку для закупщика. По этой ссылке он увидит только список покупок и не сможет переключиться на режим повара.</p>
+            
+            <div class="form-group">
+                <label>Комментарий для закупщика (необязательно)</label>
+                <textarea id="buyerComment" class="form-control" rows="3" placeholder="Например: купить только свежее, смотри сроки годности..."></textarea>
+            </div>
+            
+            <button class="btn btn-success" onclick="generateBuyerLink()" style="width: 100%; margin-bottom: 15px;">
+                <i class="fas fa-link"></i> Создать ссылку
+            </button>
+            
+            <div id="shareLinkContainer" style="display: none;">
+                <div class="share-link-container">
+                    <input type="text" id="shareLink" class="share-link" readonly>
+                    <button class="copy-btn" onclick="copyShareLink()">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+                
+                <div class="share-buttons">
+                    <button class="share-btn telegram" onclick="shareToTelegramLink()">
+                        <i class="fab fa-telegram"></i>
+                    </button>
+                    <button class="share-btn whatsapp" onclick="shareToWhatsAppLink()">
+                        <i class="fab fa-whatsapp"></i>
+                    </button>
+                    <button class="share-btn viber" onclick="shareToViberLink()">
+                        <i class="fab fa-viber"></i>
+                    </button>
+                    <button class="share-btn more" onclick="shareNative()">
+                        <i class="fas fa-share-alt"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeModal('sendToBuyerModal')">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="shareListModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-share-alt"></i> Поделиться списком</h3>
+            <p>Выберите способ отправки списка покупок</p>
+            
+            <div class="share-buttons">
+                <button class="share-btn telegram" onclick="shareToTelegram()">
+                    <i class="fab fa-telegram"></i> Telegram
+                </button>
+                <button class="share-btn whatsapp" onclick="shareToWhatsApp()">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </button>
+                <button class="share-btn viber" onclick="shareToViber()">
+                    <i class="fab fa-viber"></i> Viber
+                </button>
+                <button class="share-btn more" onclick="shareNative()">
+                    <i class="fas fa-share-alt"></i> Ещё
+                </button>
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <button class="btn btn-primary" onclick="copyListToClipboard()" style="width: 100%;">
+                    <i class="fas fa-copy"></i> Копировать список
+                </button>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeModal('shareListModal')">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные из вашего файла
+        let productsData = {
+            'Овощи': [
+                'Помидоры', 'Помидор черри', 'Перец болгарский красный', 
+                'Огурцы', 'Баклажан', 'Кабачок', 'Лук ялтинский/красный', 
+                'Лук репчатый', 'Морковь', 'Свекла', 'Капуста белокачанная', 
+                'Лук порей', 'Картофель молодой', 'Картофель старый', 'Грибы', 
+                'Лайм', 'Лимон', 'Перец острый стручковый', 'Чеснок', 'Зелень', 
+                'Укроп', 'Петрушка', 'Базилик', 'Мята свежая', 'Кинза', 'Айсберг', 
+                'Микс салата', 'Рукола', 'Лук зеленый'
+            ],
+            'Молочка/сыры': [
+                'Масло сливочное', 'Молоко', 'Молоко безглютеновое', 
+                'Сметана 15-20%', 'Сливки 33%', 'Молоко кокосовое', 
+                'Фета', 'Моцарелла твердая', 'Пармезан'
+            ],
+            'Мясо': [
+                'Филе куриное', 'Курица тушка', 'Ребра свиные (тонкие)', 
+                'Свинина шея', 'Бекон'
+            ],
+            'Рыба/морепродукты': [
+                'Судак', 'Барабуля', 'Ставрида', 'Луфарь', 
+                'Креветки хвосты', 'Рапаны', 'Мидии створка', 
+                'Кальмар с/м', 'Креветки В/М'
+            ],
+            'Гастрономия': [
+                'Оливки б/к гигант', 'Маслины б/к гигант', 'Сало соленое', 
+                'Бекон', 'Кетчуп', 'Соус сладкий чили', 'Кунжутное масло', 
+                'Уксус 9%', 'Крем бальзамик', 'Терияки соус', 'Соевый соус', 
+                'Масло оливковое', 'Масло растительное нераф', 'Соус рыбный', 
+                'Масло растительное', 'BBQ соус', 'Паста том-ям', 'Листья банановые', 
+                'Горчица', 'Майонез', 'Мёд', 'Соль', 'Перец', 'Кориандр', 
+                'Паприка', 'Корица', 'Сухари панко', 'Мука', 'Крахмал', 'Кунжут', 
+                'Миндальные хлопья', 'Томатная паста', 'Помидоры с/с'
+            ],
+            'Бакалея': [
+                'Фетучини', 'Спагетти', 'Орегано'
+            ],
+            'Прочие товары': [
+                'Фасовочные пакеты', 'Тряпки для столов', 'Губки для посуды', 
+                'Металлические щётки', 'Перчатки', 'Плёнка пищевая', 'Фольга', 
+                'Маечки', 'Пакеты мусор большие', 'Пакеты мусор маленькие', 
+                'СанКлин кухня', 'Доместос', 'Фери', 'Жидкое мыло', 
+                'Полотенца бумажные', 'Туалетная бумага', 'Половые тряпки', 
+                'Газовый баллон', 'Уголь'
+            ]
+        };
+
+        // Цвета для категорий
+        let categoryColors = {
+            'Овощи': 'var(--vegetables)',
+            'Молочка/сыры': 'var(--dairy)',
+            'Мясо': 'var(--meat)',
+            'Рыба/морепродукты': 'var(--fish)',
+            'Гастрономия': 'var(--grocery)',
+            'Бакалея': 'var(--fruits)',
+            'Прочие товары': 'var(--other)'
+        };
+
+        let shoppingList = [];
+        let currentNoteProduct = null;
+        let currentRole = 'chef'; // 'chef' или 'buyer'
+        let isBuyerOnly = false; // Режим только для закупщика (без переключения)
+        let buyerComment = '';
+        let currentEditingCategory = null;
+        let currentBuyerLink = '';
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем параметры URL для режима закупщика
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('mode') === 'buyer') {
+                const listId = urlParams.get('id');
+                if (listId) {
+                    // Загружаем сохраненный список для закупщика
+                    const buyerData = localStorage.getItem('buyerList_' + listId);
+                    if (buyerData) {
+                        const data = JSON.parse(buyerData);
+                        shoppingList = data.list;
+                        buyerComment = data.comment || '';
+                        isBuyerOnly = true;
+                        currentRole = 'buyer';
+                    }
+                }
+            }
+            
+            loadCategories();
+            updateStats();
+            updateRoleDisplay();
+            
+            // Загружаем сохраненный список из localStorage для повара
+            if (!isBuyerOnly) {
+                const savedList = localStorage.getItem('shoppingList');
+                if (savedList) {
+                    shoppingList = JSON.parse(savedList);
+                }
+            }
+            
+            renderShoppingList();
+            updateStats();
+        });
+
+        function updateRoleDisplay() {
+            const roleContainer = document.getElementById('roleContainer');
+            
+            if (isBuyerOnly) {
+                // Режим только для закупщика - показываем только один значок без возможности переключения
+                roleContainer.innerHTML = `
+                    <div class="buyer-only-badge">
+                        <i class="fas fa-shopping-basket"></i>
+                        <span>Режим закупщика</span>
+                    </div>
+                `;
+                // Скрываем панель повара
+                document.getElementById('sidebar').style.display = 'none';
+                document.getElementById('mainContent').classList.add('buyer-only-mode');
+                document.getElementById('listTitle').textContent = 'Список для закупки';
+                document.getElementById('chefNote').style.display = 'inline-block';
+            } else {
+                // Обычный режим с переключением ролей
+                roleContainer.innerHTML = `
+                    <div class="role-badge">
+                        <div class="role chef ${currentRole === 'chef' ? 'active' : ''}" onclick="switchRole('chef')">
+                            <i class="fas fa-hat-chef"></i>
+                            <span>Повар</span>
+                        </div>
+                        <div class="role buyer ${currentRole === 'buyer' ? 'active' : ''}" onclick="switchRole('buyer')">
+                            <i class="fas fa-shopping-basket"></i>
+                            <span>Закупщик</span>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('sidebar').style.display = 'flex';
+                document.getElementById('mainContent').classList.remove('buyer-only-mode');
+                if (currentRole === 'chef') {
+                    document.getElementById('mainContent').classList.remove('buyer-mode');
+                    document.getElementById('listTitle').textContent = 'Мой список';
+                    document.getElementById('chefNote').style.display = 'none';
+                } else {
+                    document.getElementById('mainContent').classList.add('buyer-mode');
+                    document.getElementById('listTitle').textContent = 'Список закупки';
+                    document.getElementById('chefNote').style.display = 'inline-block';
+                }
+            }
+        }
+
+        function switchRole(role) {
+            if (isBuyerOnly) return; // В режиме закупщика нельзя переключать роли
+            
+            currentRole = role;
+            updateRoleDisplay();
+            
+            if (role === 'buyer' && buyerComment) {
+                showNotification(`Комментарий: ${buyerComment}`, 'info');
+            }
+            
+            renderShoppingList();
+        }
+
+        function generateBuyerLink() {
+            buyerComment = document.getElementById('buyerComment').value;
+            
+            // Создаем уникальный ID для этой ссылки
+            const listId = Date.now().toString(36) + Math.random().toString(36).substr(2);
+            
+            // Сохраняем список для закупщика в отдельном хранилище
+            const buyerData = {
+                list: shoppingList,
+                comment: buyerComment,
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem('buyerList_' + listId, JSON.stringify(buyerData));
+            
+            // Создаем ссылку с параметрами
+            const currentUrl = window.location.href.split('?')[0]; // Убираем существующие параметры
+            currentBuyerLink = `${currentUrl}?mode=buyer&id=${listId}`;
+            
+            // Показываем ссылку
+            document.getElementById('shareLink').value = currentBuyerLink;
+            document.getElementById('shareLinkContainer').style.display = 'block';
+            
+            showNotification('✅ Ссылка для закупщика создана!', 'success');
+        }
+
+        function copyShareLink() {
+            const linkInput = document.getElementById('shareLink');
+            linkInput.select();
+            document.execCommand('copy');
+            showNotification('📋 Ссылка скопирована!', 'success');
+        }
+
+        function shareToTelegramLink() {
+            if (!currentBuyerLink) return;
+            const text = encodeURIComponent('📝 Список покупок от повара:\n' + (buyerComment ? buyerComment + '\n' : '') + currentBuyerLink);
+            window.open(`https://t.me/share/url?url=${encodeURIComponent(currentBuyerLink)}&text=${encodeURIComponent('Список покупок от повара')}`, '_blank');
+        }
+
+        function shareToWhatsAppLink() {
+            if (!currentBuyerLink) return;
+            const text = encodeURIComponent(`📝 Список покупок от повара:\n${buyerComment ? buyerComment + '\n' : ''}${currentBuyerLink}`);
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        function shareToViberLink() {
+            if (!currentBuyerLink) return;
+            const text = encodeURIComponent(`📝 Список покупок от повара:\n${buyerComment ? buyerComment + '\n' : ''}${currentBuyerLink}`);
+            window.open(`viber://forward?text=${text}`, '_blank');
+        }
+
+        function shareList() {
+            if (shoppingList.length === 0) {
+                showNotification('Список пуст', 'error');
+                return;
+            }
+            document.getElementById('shareListModal').style.display = 'flex';
+        }
+
+        function shareToTelegram() {
+            const text = encodeURIComponent(generateListContent());
+            window.open(`https://t.me/share/url?url=&text=${text}`, '_blank');
+            closeModal('shareListModal');
+        }
+
+        function shareToWhatsApp() {
+            const text = encodeURIComponent(generateListContent());
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+            closeModal('shareListModal');
+        }
+
+        function shareToViber() {
+            const text = encodeURIComponent(generateListContent());
+            window.open(`viber://forward?text=${text}`, '_blank');
+            closeModal('shareListModal');
+        }
+
+        function shareNative() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Список покупок',
+                    text: generateListContent(),
+                })
+                .then(() => showNotification('✅ Поделились!', 'success'))
+                .catch(() => {
+                    // Если отмена или ошибка - показываем копирование
+                    copyListToClipboard();
+                });
+            } else {
+                copyListToClipboard();
+            }
+            closeModal('shareListModal');
+        }
+
+        function copyListToClipboard() {
+            const text = generateListContent();
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('📋 Список скопирован!', 'success');
+            }).catch(() => {
+                // Fallback для старых браузеров
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showNotification('📋 Список скопирован!', 'success');
+            });
+            closeModal('shareListModal');
+        }
+
+        function loadCategories() {
+            const categoriesContainer = document.getElementById('categoriesContainer');
+            const categorySelect = document.getElementById('newProductCategory');
+            
+            categoriesContainer.innerHTML = '';
+            categorySelect.innerHTML = '<option value="">Выберите</option>';
+            
+            Object.keys(productsData).sort().forEach(category => {
+                const productCount = productsData[category].length;
+                const categoryColor = categoryColors[category] || 'var(--primary)';
+                
+                const categoryDropdown = document.createElement('div');
+                categoryDropdown.className = 'category-dropdown';
+                categoryDropdown.innerHTML = `
+                    <div class="category-header" style="background: ${categoryColor};">
+                        <span>${category}</span>
+                        <div class="header-actions">
+                            <span class="category-count">${productCount}</span>
+                            <button onclick="event.stopPropagation(); editCategory('${category}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="category-items">
+                        ${productsData[category].map(product => `
+                            <div class="category-item">
+                                <div class="product-info">${product}</div>
+                                <div class="product-actions">
+                                    <button class="product-action-btn edit" onclick="event.stopPropagation(); editProductInCategory('${category}', '${product}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="product-action-btn delete" onclick="event.stopPropagation(); deleteProductFromCategory('${category}', '${product}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="product-controls">
+                                    <input type="number" class="quantity-input" value="1" min="1">
+                                    <select class="unit-select">
+                                        <option value="шт">шт</option>
+                                        <option value="кг">кг</option>
+                                        <option value="г">г</option>
+                                        <option value="л">л</option>
+                                        <option value="мл">мл</option>
+                                        <option value="уп">уп</option>
+                                    </select>
+                                    <button class="add-btn" onclick="addProductFromCategory('${product}', '${category}', this)">
+                                        ➕ Добавить
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                const header = categoryDropdown.querySelector('.category-header');
+                const items = categoryDropdown.querySelector('.category-items');
+                
+                header.addEventListener('click', (e) => {
+                    if (e.target.closest('button')) return;
+                    e.stopPropagation();
+                    
+                    document.querySelectorAll('.category-items').forEach(item => {
+                        if (item !== items) item.classList.remove('expanded');
+                    });
+                    
+                    items.classList.toggle('expanded');
+                });
+                
+                categoriesContainer.appendChild(categoryDropdown);
+                
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                categorySelect.appendChild(option);
+            });
+        }
+
+        function editProductInCategory(category, product) {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя редактировать', 'warning');
+                return;
+            }
+            
+            const newName = prompt('Новое название:', product);
+            if (newName && newName.trim() && newName !== product) {
+                const index = productsData[category].indexOf(product);
+                if (index !== -1) {
+                    productsData[category][index] = newName.trim();
+                    
+                    shoppingList.forEach(item => {
+                        if (item.category === category && item.name === product) {
+                            item.name = newName.trim();
+                        }
+                    });
+                    
+                    saveProductsToStorage();
+                    saveToLocalStorage();
+                    loadCategories();
+                    renderShoppingList();
+                    showNotification('✅ Продукт переименован', 'success');
+                }
+            }
+        }
+
+        function deleteProductFromCategory(category, product) {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя удалять', 'warning');
+                return;
+            }
+            
+            if (confirm(`Удалить "${product}"?`)) {
+                const index = productsData[category].indexOf(product);
+                if (index !== -1) {
+                    productsData[category].splice(index, 1);
+                    
+                    shoppingList = shoppingList.filter(item => !(item.category === category && item.name === product));
+                    
+                    saveProductsToStorage();
+                    saveToLocalStorage();
+                    loadCategories();
+                    renderShoppingList();
+                    updateStats();
+                    showNotification('🗑️ Продукт удален', 'warning');
+                }
+            }
+        }
+
+        function editCategory(category) {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя редактировать', 'warning');
+                return;
+            }
+            
+            currentEditingCategory = category;
+            document.getElementById('editCategoryName').value = category;
+            document.getElementById('editCategoryColor').value = categoryColors[category] || 'var(--primary)';
+            
+            const productsList = document.getElementById('categoryProducts');
+            productsList.innerHTML = '';
+            
+            productsData[category].forEach(product => {
+                const productDiv = document.createElement('div');
+                productDiv.className = 'product-list-item';
+                productDiv.innerHTML = `
+                    <span class="product-name">${product}</span>
+                    <div class="product-actions">
+                        <button onclick="editProductInCategoryEdit('${product}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete-product" onclick="deleteProductFromCategoryEdit('${product}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                productsList.appendChild(productDiv);
+            });
+            
+            document.getElementById('editCategoryModal').style.display = 'flex';
+        }
+
+        function editProductInCategoryEdit(oldName) {
+            if (isBuyerOnly) return;
+            
+            const newName = prompt('Новое название:', oldName);
+            if (newName && newName.trim() && newName !== oldName) {
+                const category = currentEditingCategory;
+                const index = productsData[category].indexOf(oldName);
+                if (index !== -1) {
+                    productsData[category][index] = newName.trim();
+                    
+                    shoppingList.forEach(item => {
+                        if (item.category === category && item.name === oldName) {
+                            item.name = newName.trim();
+                        }
+                    });
+                    
+                    saveProductsToStorage();
+                    saveToLocalStorage();
+                    editCategory(category);
+                    loadCategories();
+                    renderShoppingList();
+                    showNotification('✅ Продукт переименован', 'success');
+                }
+            }
+        }
+
+        function deleteProductFromCategoryEdit(product) {
+            if (isBuyerOnly) return;
+            
+            if (confirm(`Удалить "${product}"?`)) {
+                const category = currentEditingCategory;
+                const index = productsData[category].indexOf(product);
+                if (index !== -1) {
+                    productsData[category].splice(index, 1);
+                    
+                    shoppingList = shoppingList.filter(item => !(item.category === category && item.name === product));
+                    
+                    saveProductsToStorage();
+                    saveToLocalStorage();
+                    editCategory(category);
+                    loadCategories();
+                    renderShoppingList();
+                    updateStats();
+                    showNotification('🗑️ Продукт удален', 'warning');
+                }
+            }
+        }
+
+        function addProductToCategory() {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя добавлять', 'warning');
+                return;
+            }
+            
+            const input = document.getElementById('newProductInCategory');
+            const productName = input.value.trim();
+            
+            if (!productName) {
+                showNotification('Введите название', 'error');
+                return;
+            }
+            
+            const category = currentEditingCategory;
+            if (!productsData[category].includes(productName)) {
+                productsData[category].push(productName);
+                saveProductsToStorage();
+                editCategory(category);
+                loadCategories();
+                showNotification(`➕ "${productName}" добавлен`, 'success');
+                input.value = '';
+            } else {
+                showNotification('Такой продукт уже есть', 'error');
+            }
+        }
+
+        function deleteCurrentCategory() {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя удалять', 'warning');
+                return;
+            }
+            
+            if (!currentEditingCategory) return;
+            
+            if (confirm(`Удалить категорию "${currentEditingCategory}"?\nВсе продукты будут удалены!`)) {
+                shoppingList = shoppingList.filter(item => item.category !== currentEditingCategory);
+                
+                delete productsData[currentEditingCategory];
+                delete categoryColors[currentEditingCategory];
+                
+                saveProductsToStorage();
+                saveToLocalStorage();
+                closeModal('editCategoryModal');
+                loadCategories();
+                renderShoppingList();
+                updateStats();
+                showNotification('🗑️ Категория удалена', 'warning');
+            }
+        }
+
+        function saveCategoryChanges() {
+            if (isBuyerOnly) return;
+            
+            const newName = document.getElementById('editCategoryName').value.trim();
+            const newColor = document.getElementById('editCategoryColor').value;
+            
+            if (!newName) {
+                showNotification('Введите название', 'error');
+                return;
+            }
+            
+            const oldName = currentEditingCategory;
+            
+            if (newName !== oldName) {
+                if (productsData[newName]) {
+                    showNotification('Категория уже есть', 'error');
+                    return;
+                }
+                
+                productsData[newName] = productsData[oldName];
+                delete productsData[oldName];
+                
+                categoryColors[newName] = newColor;
+                delete categoryColors[oldName];
+                
+                shoppingList.forEach(item => {
+                    if (item.category === oldName) item.category = newName;
+                });
+            } else {
+                categoryColors[oldName] = newColor;
+            }
+            
+            saveProductsToStorage();
+            saveToLocalStorage();
+            closeModal('editCategoryModal');
+            loadCategories();
+            renderShoppingList();
+            showNotification('✅ Категория обновлена', 'success');
+        }
+
+        function showManageCategoriesModal() {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя управлять категориями', 'warning');
+                return;
+            }
+            
+            const categories = Object.keys(productsData).sort();
+            if (categories.length === 0) {
+                showNotification('Нет категорий', 'info');
+                return;
+            }
+            
+            const categoryList = categories.map(c => `- ${c}`).join('\n');
+            const selected = prompt(`Выберите категорию:\n\n${categoryList}`);
+            
+            if (selected && productsData[selected]) {
+                editCategory(selected);
+            } else if (selected) {
+                showNotification('Категория не найдена', 'error');
+            }
+        }
+
+        function addProductFromCategory(productName, category, buttonElement) {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя добавлять товары', 'warning');
+                return;
+            }
+            
+            if (currentRole !== 'chef' && !isBuyerOnly) {
+                showNotification('Только повар может добавлять товары', 'warning');
+                return;
+            }
+            
+            const categoryItem = buttonElement.closest('.category-item');
+            const quantityInput = categoryItem.querySelector('.quantity-input');
+            const unitSelect = categoryItem.querySelector('.unit-select');
+            
+            const quantity = parseInt(quantityInput.value) || 1;
+            const unit = unitSelect.value;
+            
+            addToShoppingList(productName, category, quantity, unit);
+            
+            quantityInput.value = '1';
+            unitSelect.value = 'шт';
+            
+            categoryItem.style.background = 'var(--success)';
+            categoryItem.style.color = 'white';
+            setTimeout(() => {
+                categoryItem.style.background = '';
+                categoryItem.style.color = '';
+            }, 500);
+        }
+
+        function addToShoppingList(productName, category, quantity, unit) {
+            if (isBuyerOnly) return;
+            
+            const existingItem = shoppingList.find(item => 
+                item.name === productName && !item.checked && !item.boughtByBuyer && item.unit === unit
+            );
+            
+            if (existingItem) {
+                existingItem.quantity = parseInt(existingItem.quantity) + parseInt(quantity);
+            } else {
+                shoppingList.push({
+                    id: Date.now() + Math.random(),
+                    name: productName,
+                    category: category,
+                    quantity: parseInt(quantity) || 1,
+                    unit: unit || 'шт',
+                    note: '',
+                    checked: false,
+                    boughtByBuyer: false
+                });
+            }
+            
+            saveToLocalStorage();
+            renderShoppingList();
+            updateStats();
+            showNotification(`➕ "${productName}" добавлен`, 'success');
+        }
+
+        function saveProductsToStorage() {
+            if (isBuyerOnly) return;
+            localStorage.setItem('productsData', JSON.stringify(productsData));
+            localStorage.setItem('categoryColors', JSON.stringify(categoryColors));
+        }
+
+        function saveToLocalStorage() {
+            if (isBuyerOnly) return;
+            localStorage.setItem('shoppingList', JSON.stringify(shoppingList));
+        }
+
+        function renderShoppingList() {
+            const shoppingListElement = document.getElementById('shoppingList');
+            
+            if (shoppingList.length === 0) {
+                shoppingListElement.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray);">
+                        <i class="fas fa-shopping-basket" style="font-size: 3em; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <p>Список пуст</p>
+                        <p style="font-size: 0.9em;">Добавьте товары через категории</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            shoppingListElement.innerHTML = '';
+            
+            const byCategory = {};
+            shoppingList.forEach(item => {
+                if (!byCategory[item.category]) byCategory[item.category] = [];
+                byCategory[item.category].push(item);
+            });
+            
+            Object.keys(byCategory).sort().forEach(category => {
+                const categoryColor = categoryColors[category] || 'var(--primary)';
+                const categoryHeader = document.createElement('div');
+                categoryHeader.style.cssText = `padding: 10px 15px; background: ${categoryColor}; color: white; font-weight: bold; border-radius: 8px; margin-bottom: 10px;`;
+                categoryHeader.textContent = category;
+                shoppingListElement.appendChild(categoryHeader);
+                
+                byCategory[category].forEach(item => {
+                    const listItem = document.createElement('div');
+                    listItem.className = 'list-item';
+                    
+                    // Определяем, кто может отмечать товар
+                    const canCheck = (currentRole === 'chef' && !item.boughtByBuyer && !isBuyerOnly) || 
+                                    (currentRole === 'buyer' && !item.checked) ||
+                                    (isBuyerOnly && !item.checked); // В режиме закупщика тоже можно отмечать
+                    
+                    const checkboxClass = (currentRole === 'buyer' || isBuyerOnly) ? 'buyer-checkbox' : '';
+                    const isChecked = (currentRole === 'chef' && item.checked) || 
+                                     (currentRole === 'buyer' && item.boughtByBuyer) ||
+                                     (isBuyerOnly && item.boughtByBuyer);
+                    
+                    listItem.innerHTML = `
+                        <div class="list-item-checkbox ${checkboxClass} ${isChecked ? 'checked' : ''}" 
+                             onclick="${canCheck ? `toggleItemCheck(${item.id})` : ''}">
+                            ${isChecked ? '✓' : ''}
+                        </div>
+                        <div class="list-item-content">
+                            <div class="list-item-name">${item.name}</div>
+                            <div class="list-item-details">
+                                <span>${item.quantity} ${item.unit}</span>
+                                ${item.boughtByBuyer ? '<span style="color: var(--buyer);">✓ Куплено</span>' : ''}
+                            </div>
+                            ${item.note ? `<div class="list-item-note">📝 ${item.note}</div>` : ''}
+                        </div>
+                        <div class="list-item-actions">
+                            ${!isBuyerOnly && currentRole === 'chef' ? `
+                                <button class="action-btn" onclick="showAddNoteModal('${item.name}', ${item.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn delete-btn" onclick="removeFromShoppingList(${item.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                    
+                    if (item.checked || item.boughtByBuyer) {
+                        listItem.style.opacity = '0.6';
+                        if (!item.boughtByBuyer) listItem.style.textDecoration = 'line-through';
+                    }
+                    
+                    shoppingListElement.appendChild(listItem);
+                });
+            });
+        }
+
+        function toggleItemCheck(id) {
+            const item = shoppingList.find(item => item.id === id);
+            if (!item) return;
+            
+            if (isBuyerOnly) {
+                // В режиме закупщика можно только отмечать свои покупки
+                if (!item.checked) {
+                    item.boughtByBuyer = !item.boughtByBuyer;
+                    showNotification(item.boughtByBuyer ? '✓ Куплено' : '✗ Отметка снята', 'success');
+                }
+            } else if (currentRole === 'chef') {
+                item.checked = !item.checked;
+                showNotification(item.checked ? '✓ Отмечено' : '✗ Отметка снята', 'info');
+            } else if (currentRole === 'buyer') {
+                if (!item.checked) {
+                    item.boughtByBuyer = !item.boughtByBuyer;
+                    showNotification(item.boughtByBuyer ? '✓ Куплено' : '✗ Отметка снята', 'success');
+                }
+            }
+            
+            if (!isBuyerOnly) {
+                saveToLocalStorage();
+            }
+            renderShoppingList();
+            updateStats();
+        }
+
+        function removeFromShoppingList(id) {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя удалять', 'warning');
+                return;
+            }
+            
+            if (currentRole !== 'chef') {
+                showNotification('Только повар может удалять', 'warning');
+                return;
+            }
+            
+            shoppingList = shoppingList.filter(item => item.id !== id);
+            saveToLocalStorage();
+            renderShoppingList();
+            updateStats();
+            showNotification('🗑️ Удалено', 'warning');
+        }
+
+        function showAddNoteModal(productName, itemId) {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя добавлять заметки', 'warning');
+                return;
+            }
+            
+            if (currentRole !== 'chef') {
+                showNotification('Только повар может добавлять заметки', 'warning');
+                return;
+            }
+            
+            currentNoteProduct = { name: productName, id: itemId };
+            document.getElementById('noteProductName').textContent = productName;
+            
+            const item = shoppingList.find(item => item.id === itemId);
+            document.getElementById('productNote').value = item ? item.note : '';
+            
+            document.getElementById('addNoteModal').style.display = 'flex';
+        }
+
+        function saveProductNote() {
+            const note = document.getElementById('productNote').value;
+            
+            if (currentNoteProduct.id) {
+                const item = shoppingList.find(item => item.id === currentNoteProduct.id);
+                if (item) item.note = note;
+            }
+            
+            if (!isBuyerOnly) {
+                saveToLocalStorage();
+            }
+            renderShoppingList();
+            closeModal('addNoteModal');
+            showNotification('📝 Заметка сохранена', 'success');
+        }
+
+        function updateStats() {
+            const totalItems = shoppingList.filter(item => !item.checked && !item.boughtByBuyer).length;
+            const completedItems = shoppingList.filter(item => item.checked || item.boughtByBuyer).length;
+            const totalCategories = new Set(shoppingList.filter(item => !item.checked && !item.boughtByBuyer).map(item => item.category)).size;
+            
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('completedItems').textContent = completedItems;
+            document.getElementById('totalCategories').textContent = totalCategories;
+            document.getElementById('footerCount').textContent = totalItems;
+            document.getElementById('itemsCount').textContent = totalItems;
+        }
+
+        function toggleActions() {
+            if (isBuyerOnly) return;
+            document.getElementById('actionsItems').classList.toggle('expanded');
+        }
+
+        function clearCompleted() {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя очищать', 'warning');
+                return;
+            }
+            
+            if (currentRole !== 'chef') {
+                showNotification('Только повар может очищать список', 'warning');
+                return;
+            }
+            
+            const completedCount = shoppingList.filter(item => item.checked || item.boughtByBuyer).length;
+            if (completedCount > 0) {
+                shoppingList = shoppingList.filter(item => !item.checked && !item.boughtByBuyer);
+                saveToLocalStorage();
+                renderShoppingList();
+                updateStats();
+                showNotification(`✅ Удалено ${completedCount}`, 'success');
+            } else {
+                showNotification('Нет купленных', 'info');
+            }
+        }
+
+        function clearShoppingList() {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя очищать', 'warning');
+                return;
+            }
+            
+            if (currentRole !== 'chef') {
+                showNotification('Только повар может очищать список', 'warning');
+                return;
+            }
+            
+            if (shoppingList.length > 0 && confirm('Очистить весь список?')) {
+                shoppingList = [];
+                saveToLocalStorage();
+                renderShoppingList();
+                updateStats();
+                showNotification('🧹 Список очищен', 'warning');
+            }
+        }
+
+        function sendToBuyer() {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя отправлять', 'warning');
+                return;
+            }
+            
+            if (currentRole !== 'chef') {
+                showNotification('Только повар может отправлять', 'warning');
+                return;
+            }
+            
+            if (shoppingList.length === 0) {
+                showNotification('Список пуст', 'error');
+                return;
+            }
+            
+            document.getElementById('sendToBuyerModal').style.display = 'flex';
+            document.getElementById('shareLinkContainer').style.display = 'none';
+            document.getElementById('buyerComment').value = '';
+        }
+
+        function showAddProductModal() {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя добавлять', 'warning');
+                return;
+            }
+            
+            if (currentRole !== 'chef') {
+                showNotification('Только повар может добавлять', 'warning');
+                return;
+            }
+            document.getElementById('addProductModal').style.display = 'flex';
+        }
+
+        function showAddCategoryModal() {
+            if (isBuyerOnly) {
+                showNotification('В режиме закупщика нельзя добавлять', 'warning');
+                return;
+            }
+            
+            if (currentRole !== 'chef') {
+                showNotification('Только повар может добавлять', 'warning');
+                return;
+            }
+            document.getElementById('addCategoryModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function addNewProduct() {
+            const name = document.getElementById('newProductName').value.trim();
+            const category = document.getElementById('newProductCategory').value;
+            
+            if (!name || !category) {
+                showNotification('Заполните поля', 'error');
+                return;
+            }
+            
+            if (!productsData[category]) productsData[category] = [];
+            
+            if (!productsData[category].includes(name)) {
+                productsData[category].push(name);
+                saveProductsToStorage();
+            }
+            
+            loadCategories();
+            closeModal('addProductModal');
+            showNotification(`➕ "${name}" добавлен`, 'success');
+            document.getElementById('newProductName').value = '';
+        }
+
+        function addNewCategory() {
+            const name = document.getElementById('newCategoryName').value.trim();
+            const color = document.getElementById('newCategoryColor').value;
+            
+            if (!name) {
+                showNotification('Введите название', 'error');
+                return;
+            }
+            
+            if (productsData[name]) {
+                showNotification('Категория уже есть', 'error');
+                return;
+            }
+            
+            productsData[name] = [];
+            categoryColors[name] = color;
+            saveProductsToStorage();
+            loadCategories();
+            closeModal('addCategoryModal');
+            showNotification(`📁 "${name}" создана`, 'success');
+            document.getElementById('newCategoryName').value = '';
+        }
+
+        function saveList() {
+            if (shoppingList.length === 0) {
+                showNotification('Список пуст', 'error');
+                return;
+            }
+            
+            const content = generateListContent();
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `список_${new Date().toLocaleDateString()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('💾 Сохранено', 'success');
+        }
+
+        function printList() {
+            if (shoppingList.length === 0) {
+                showNotification('Список пуст', 'error');
+                return;
+            }
+            
+            const content = generateListContent();
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head><title>Список покупок</title>
+                    <style>body{font-family:Arial;padding:20px;}</style></head>
+                    <body>
+                        <h1>🛒 Список покупок</h1>
+                        <div>${content.replace(/\n/g, '<br>')}</div>
+                        <script>window.onload=()=>window.print()<\/script>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        function generateListContent() {
+            let content = `🛒 СПИСОК ПОКУПОК\n${new Date().toLocaleString()}\n\n`;
+            
+            const byCategory = {};
+            shoppingList.filter(item => !item.checked && !item.boughtByBuyer).forEach(item => {
+                if (!byCategory[item.category]) byCategory[item.category] = [];
+                byCategory[item.category].push(item);
+            });
+            
+            Object.keys(byCategory).sort().forEach(category => {
+                content += `${category}:\n`;
+                byCategory[category].forEach((item, i) => {
+                    content += `  ${i+1}. ${item.name} - ${item.quantity} ${item.unit}`;
+                    if (item.note) content += ` // ${item.note}`;
+                    content += '\n';
+                });
+                content += '\n';
+            });
+            
+            if (buyerComment) content += `📝 Комментарий: ${buyerComment}\n\n`;
+            content += 'Приятных покупок! 🛍️';
+            
+            return content;
+        }
+
+        function showNotification(message, type) {
+            const notif = document.createElement('div');
+            notif.className = `notification ${type}`;
+            notif.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : 'info'}"></i> ${message}`;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => notif.classList.add('show'), 100);
+            setTimeout(() => {
+                notif.classList.remove('show');
+                setTimeout(() => document.body.removeChild(notif), 300);
+            }, 3000);
+        }
+
+        // Загрузка данных
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedProducts = localStorage.getItem('productsData');
+            const savedColors = localStorage.getItem('categoryColors');
+            
+            if (savedProducts) productsData = JSON.parse(savedProducts);
+            if (savedColors) categoryColors = JSON.parse(savedColors);
+            
+            loadCategories();
+            updateStats();
+        });
+
+        window.onclick = function(event) {
+            document.querySelectorAll('.modal').forEach(modal => {
+                if (event.target === modal) modal.style.display = 'none';
+            });
+            
+            if (!event.target.closest('.category-dropdown') && !isBuyerOnly) {
+                document.querySelectorAll('.category-items').forEach(item => item.classList.remove('expanded'));
+            }
+            
+            if (!event.target.closest('.actions-dropdown') && !isBuyerOnly) {
+                document.getElementById('actionsItems').classList.remove('expanded');
+            }
+        };
+    </script>
+</body>
+</html>
